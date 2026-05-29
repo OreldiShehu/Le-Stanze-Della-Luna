@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Login — Le Stanze Della Luna</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%232A2724'/%3E%3Cpath d='M62 26a26 26 0 1 0 0 48 30 30 0 0 1 0-48z' fill='%23BFA06A'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* =========================================================
+     LOGIN — change your username & password in the <script> below.
+     ========================================================= */
+  :root{
+    --cream:#FAF7F2;--ink:#1C1A17;--muted:#6E665B;--gold:#BFA06A;--gold-deep:#A98748;
+    --line:rgba(42,39,36,.12);--surface:#fff;--red:#c0493b;
+    --display:'Fraunces',serif;--body:'Mulish',sans-serif;--ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--body);min-height:100vh;display:grid;place-items:center;padding:24px;
+    color:var(--ink);-webkit-font-smoothing:antialiased;position:relative;overflow:hidden;
+    background:radial-gradient(1200px 600px at 70% -10%, #2a2724 0%, #15130f 60%)}
+  /* soft moon glow */
+  body::before{content:"";position:absolute;top:-160px;right:-120px;width:460px;height:460px;border-radius:50%;
+    background:radial-gradient(circle at 40% 40%, rgba(191,160,106,.5), transparent 60%);filter:blur(20px)}
+  .card{position:relative;z-index:1;width:100%;max-width:400px;background:var(--surface);
+    border-radius:24px;padding:42px 38px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);
+    animation:rise .7s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-bottom:30px}
+  .crest{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold),#7c5f2e);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .brand h1{font-family:var(--display);font-weight:400;font-size:1.35rem;letter-spacing:.01em}
+  .brand p{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:7px}
+  .field input{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:var(--cream);
+    font-family:var(--body);font-size:.96rem;color:var(--ink);transition:border .3s var(--ease)}
+  .field input:focus{outline:none;border-color:var(--gold)}
+  .btn{width:100%;border:none;cursor:pointer;background:var(--gold);color:#fff;font-family:var(--body);
+    font-weight:600;font-size:.96rem;padding:14px;border-radius:100px;margin-top:8px;
+    transition:all .3s var(--ease);display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{background:var(--gold-deep)}
+  .btn svg{width:16px;height:16px}
+  .error{color:var(--red);font-size:.85rem;text-align:center;margin-top:16px;min-height:20px;opacity:0;
+    transition:opacity .3s var(--ease)}
+  .error.show{opacity:1}
+  .home-link{display:block;text-align:center;margin-top:22px;color:var(--muted);font-size:.85rem}
+  .home-link:hover{color:var(--gold-deep)}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="brand">
+      <span class="crest"></span>
+      <h1>Le Stanze Della Luna</h1>
+      <p>Admin Access</p>
+    </div>
+    <div class="field"><label for="u">Username</label><input id="u" autocomplete="username" autofocus></div>
+    <div class="field"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="loginBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+      Sign in</button>
+    <div class="error" id="err"></div>
+    <a class="home-link" href="index.html">← Back to website</a>
+  </div>
+
+  <script>
+  /* =========================================================
+     YOUR LOGIN DETAILS
+     - To change the USERNAME: edit USERNAME below.
+     - To change the PASSWORD: generate a new SHA-256 hash of your
+       chosen password and paste it into PASSWORD_HASH below.
+       Easiest way: open this page, press F12 → Console, and run:
+         await hash('your-new-password')
+       Copy the result and paste it as PASSWORD_HASH.
+
+     Default login →  username: admin   password: LeStanze2026!
+     (Please change these before going live.)
+     ========================================================= */
+  const USERNAME = 'admin';
+  const PASSWORD_HASH = 'de6799297eecbfae5d078a5e9ea20eded8fd70c3ead6251a66df23d0fd170bc6';
+
+  // SHA-256 helper (exposed as window.hash so you can generate new hashes in the console)
+  async function hash(text){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  window.hash = hash;
+
+  function setCookie(name,val,minutes){
+    const d=new Date(); d.setTime(d.getTime()+minutes*60000);
+    document.cookie=`${name}=${val};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+  }
+
+  const err = document.getElementById('err'), card = document.getElementById('card');
+  function fail(msg){ err.textContent=msg; err.classList.add('show'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+
+  async function attemptLogin(){
+    const u = document.getElementById('u').value.trim();
+    const p = document.getElementById('p').value;
+    if (!u || !p){ fail('Please enter your username and password.'); return; }
+    let h;
+    try { h = await hash(p); }
+    catch(e){ fail('Login needs a secure connection (https). On a live site this works automatically.'); return; }
+    if (u === USERNAME && h === PASSWORD_HASH){
+      // Grant a short admin session (4 hours) then send to the dashboard
+      setCookie('lsdl_admin','granted',240);
+      window.location.href = 'admin.html';
+    } else {
+      fail('Incorrect username or password.');
+    }
+  }
+  document.getElementById('loginBtn').addEventListener('click', attemptLogin);
+  document.getElementById('p').addEventListener('keydown', e => { if (e.key==='Enter') attemptLogin(); });
+  document.getElementById('u').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('p').focus(); });
+  </script>
+</body>
+</html>
